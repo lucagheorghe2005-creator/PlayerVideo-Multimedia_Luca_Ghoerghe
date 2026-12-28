@@ -1,0 +1,21 @@
+#playlist {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#playlist button {
+    padding: 6px 12px;
+    cursor: pointer;
+}
+
+#playlist button.active {
+    font-weight: bold;
+    outline: 2px solid #000;
+}
+
+.controls {
+    margin-top: 10px;
+}

@@ -1,26 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ro">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Video element</title>
+    <link rel="stylesheet" href="PlayerVideo_Style.css">
 </head>
 <body>
-	<input type="file" id="videoInput" accept="video/*">
-    <video  controls id="video" style="display: none;">
+
+    <video controls id="video" style="display: none;">
         Your browser does not support video element
     </video>
 
     <canvas id="canvas">
         Your browser does not support canvas element
-
     </canvas>
 
-    <button id="playButton">Play</button>
-    <button id="Normal">Normal</button>
-    <button id="Grayscale">Grayscale</button>
+    <div class="controls">
+        <button id="playButton">Play</button>
+        <button id="Normal">Normal</button>
+        <button id="Grayscale">Grayscale</button>
+    </div>
 
-<script src="video.js"></script>
-    
+    <h3>Playlist (Media)</h3>
+    <ul id="playlist"></ul>
+
+    <script src="video.js"></script>
 </body>
 </html>

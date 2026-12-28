@@ -3,31 +3,63 @@
 const video = document.getElementById("video");
 const playButton = document.getElementById("playButton");
 const canvas = document.getElementById("canvas");
-const context = canvas.getContext("2d");
-let effect ="normal";
-const videoInput = document.getElementById("videoInput");
+const context = canvas.getContext("2d", { willReadFrequently: true });
+const playlistEl = document.getElementById("playlist");
+const normalBtn = document.getElementById("Normal");
+const grayscaleBtn = document.getElementById("Grayscale");
 
-let requestId;
+let effect = "normal";
+let requestId = null;
+let currentObjectURL = null;
 
+const playlistItems = [
+    { title: "Video 1", src: "Media/video1.mp4" },
+    { title: "Video 2", src: "Media/video2.mp4" },
+    { title: "Video 3", src: "Media/video3.mp4" },
+    { title: "Video 4", src: "Media/video4.mp4" }
+];
 
-const Normal = document.getElementById("Normal")
+function setActivePlaylistItem(index) {
+    const items = playlistEl.querySelectorAll("button");
+    items.forEach((btn, i) => {
+        btn.classList.toggle("active", i === index);
+    });
+}
 
-
-videoInput.addEventListener("change", function() {
-    const file = this.files[0];
-
-    if (!file) return;
-
+function loadVideoSource(src, index = -1) {
     video.pause();
     cancelAnimationFrame(requestId);
 
+    if (currentObjectURL) {
+        URL.revokeObjectURL(currentObjectURL);
+        currentObjectURL = null;
+    }
 
-    let videoURL = URL.createObjectURL(file);
-    video.src = videoURL;
+    video.src = src;
     video.load();
-
     playButton.textContent = "Play";
-});
+    setActivePlaylistItem(index);
+}
+
+function renderPlaylist() {
+    playlistEl.innerHTML = "";
+
+    playlistItems.forEach((item, index) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = item.title;
+
+        btn.addEventListener("click", () => {
+            loadVideoSource(item.src, index);
+            video.play().catch(() => {});
+        });
+
+        li.appendChild(btn);
+        playlistEl.appendChild(li);
+    });
+}
+
 
 const Grayscale = document.getElementById("Grayscale")
 
@@ -72,8 +104,10 @@ video.addEventListener("loadedmetadata",function(){
 
 function updateCanvas(){
     console.log("1");
+    if (video.paused || video.ended) return;
 
-    context.drawImage(video,0,0);
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
 
     const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
     const data = imageData.data;
@@ -97,4 +131,10 @@ function updateCanvas(){
     requestId = requestAnimationFrame(function(){
         updateCanvas()}
     );
+    
+}
+
+        renderPlaylist();
+if (playlistItems.length > 0) {
+    loadVideoSource(playlistItems[0].src, 0);
 }
