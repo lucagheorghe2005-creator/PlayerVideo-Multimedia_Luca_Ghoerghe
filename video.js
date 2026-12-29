@@ -8,9 +8,10 @@ const playlistEl = document.getElementById("playlist");
 const normalBtn = document.getElementById("Normal");
 const grayscaleBtn = document.getElementById("Grayscale");
 
-let effect = "normal";
-let requestId = null;
-let currentObjectURL = null;
+let filtruImagine = "normal";
+let AnimationFrameId = null;
+let VideoURL = null;
+let PlayListIndex = -1;
 
 const playlistItems = [
     { title: "Video 1", src: "Media/video1.mp4" },
@@ -28,13 +29,10 @@ function setActivePlaylistItem(index) {
 
 function loadVideoSource(src, index = -1) {
     video.pause();
-    cancelAnimationFrame(requestId);
+    cancelAnimationFrame(AnimationFrameId);
 
-    if (currentObjectURL) {
-        URL.revokeObjectURL(currentObjectURL);
-        currentObjectURL = null;
-    }
 
+    PlayListIndex = index;
     video.src = src;
     video.load();
     playButton.textContent = "Play";
@@ -64,12 +62,12 @@ function renderPlaylist() {
 const Grayscale = document.getElementById("Grayscale")
 
 Grayscale.addEventListener("click", function(){
-    effect = "grayscale";
+    filtruImagine = "grayscale";
 })
 
 
 Normal.addEventListener("click",function(){
-    effect = "normal";
+    filtruImagine = "normal";
 })
 
 
@@ -88,7 +86,7 @@ playButton.addEventListener("click", function(){
 
 video.addEventListener("pause", function() {
     playButton.textContent = "Play";
-    cancelAnimationFrame(requestId);
+    cancelAnimationFrame(AnimationFrameId);
 });
 
 video.addEventListener("play", function() {
@@ -101,6 +99,19 @@ video.addEventListener("loadedmetadata",function(){
     canvas.height = video.videoHeight;
 })
 
+video.addEventListener("ended", function () {
+    cancelAnimationFrame(AnimationFrameId);
+
+    if (PlayListIndex >= 0 && PlayListIndex + 1 < playlistItems.length) {
+        const nextIndex = PlayListIndex + 1;
+        loadVideoSource(playlistItems[nextIndex].src, nextIndex);
+        video.play().catch(() => {});
+    } else {
+        const nextIndex = 0;
+        loadVideoSource(playlistItems[nextIndex].src, nextIndex);
+        video.play().catch(() => {});
+    }
+});
 
 function updateCanvas(){
     console.log("1");
@@ -112,7 +123,7 @@ function updateCanvas(){
     const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
     const data = imageData.data;
 
-    switch(effect){
+    switch(filtruImagine){
         case "normal":
             break;
         case "grayscale":
@@ -128,7 +139,7 @@ function updateCanvas(){
     }
 
     context.putImageData(imageData, 0, 0);
-    requestId = requestAnimationFrame(function(){
+    AnimationFrameId = requestAnimationFrame(function(){
         updateCanvas()}
     );
     

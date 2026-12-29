@@ -1,3 +1,20 @@
+:root {
+  --black: #000000;
+  --white: #ffffff;
+  --rosewood: #5c0a10;
+  --seal-brown: #2a0f10;
+  --bulgarian-rose-red: #4e1114;
+  --falu-red: #821619;
+  --fire-brick: #b72025;
+  --parchment: #efe5d0;
+}
+
+body {
+  background-color: var(--seal-brown);
+  color: white;
+}
+
+
 #playlist {
     list-style: none;
     padding: 0;
@@ -5,17 +22,46 @@
     gap: 8px;
     flex-wrap: wrap;
 }
+#playButton {
+    padding: 6px 12px;
+    cursor: pointer;
+    color: var(--fire-brick);
+    background-color: var(--rosewood);
+}
 
 #playlist button {
     padding: 6px 12px;
     cursor: pointer;
+    color: var(--black);
+    background-color: var(--falu-red);
 }
 
 #playlist button.active {
     font-weight: bold;
-    outline: 2px solid #000;
+    outline: 2px solid var(--black);
 }
 
 .controls {
     margin-top: 10px;
+}
+
+.butonFiltru {
+  justify-content: center;
+  color: var(--parchment);
+  background-color: var(--rosewood);
+  border: 0.5px solid var(--parchment);
+  padding: 2.5px 5px;
+  margin-right: 5px;
+  width: 150px;
+}
+button,
+.butonFiltru,
+#playlist button {
+    cursor: pointer;
+}
+
+button:hover,
+.butonFiltru:hover,
+#playlist button:hover {
+    transform: scale(1.06);
 }
