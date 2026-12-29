@@ -9,59 +9,243 @@
   --parchment: #efe5d0;
 }
 
+* {
+  box-sizing: border-box;
+}
+
 body {
   background-color: var(--seal-brown);
-  color: white;
+  color: var(--parchment);
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  font-family: sans-serif;
 }
 
-
-#playlist {
-    list-style: none;
-    padding: 0;
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-#playButton {
-    padding: 6px 12px;
-    cursor: pointer;
-    color: var(--fire-brick);
-    background-color: var(--rosewood);
+.player-card {
+  width: min(1100px, 95vw);
+  background-color: var(--bulgarian-rose-red);
+  border: 2px solid var(--parchment);
+  border-radius: 12px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 20px;
+  align-items: stretch;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
 }
 
-#playlist button {
-    padding: 6px 12px;
-    cursor: pointer;
-    color: var(--black);
-    background-color: var(--falu-red);
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-#playlist button.active {
-    font-weight: bold;
-    outline: 2px solid var(--black);
+#canvas {
+  width: 100%;
+  max-height: 60vh;
+  display: block;
+  background-color: var(--black);
+  border: 1px solid var(--parchment);
+  border-radius: 6px;
 }
 
 .controls {
-    margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.filtre {
+  display: flex;
+  gap: 8px;
+}
+
+.sidebar {
+  border-left: 1px solid rgba(239, 229, 208, 0.35);
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar h3 {
+  margin: 0 0 12px;
+}
+
+#playlist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#playlist li,
+#playlist button {
+  width: 100%;
+}
+
+#playButton {
+  padding: 8px 16px;
+  color: var(--parchment);
+  background-color: var(--fire-brick);
+  border: 1px solid var(--parchment);
+  border-radius: 6px;
+  min-width: 110px;
 }
 
 .butonFiltru {
-  justify-content: center;
   color: var(--parchment);
   background-color: var(--rosewood);
-  border: 0.5px solid var(--parchment);
-  padding: 2.5px 5px;
-  margin-right: 5px;
-  width: 150px;
+  border: 1px solid var(--parchment);
+  border-radius: 6px;
+  padding: 8px 12px;
+  width: 130px;
 }
+
+#playlist button {
+  padding: 10px 12px;
+  color: var(--parchment);
+  background-color: var(--falu-red);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  text-align: left;
+}
+
+#playlist button.active {
+  font-weight: bold;
+  background-color: var(--fire-brick);
+  border-color: var(--parchment);
+}
+.playlist-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    background-color: var(--falu-red);
+    color: var(--parchment);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.playlist-item:hover {
+    transform: scale(1.02);
+    filter: brightness(1.1);
+}
+
+.playlist-item.active {
+    background-color: var(--fire-brick);
+    border-color: var(--parchment);
+    font-weight: bold;
+}
+
+.playlist-title {
+    flex: 1;
+    text-align: left;
+}
+
+.playlist-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.move-btn {
+    padding: 3px 7px;
+    font-size: 12px;
+    border-radius: 4px;
+    border: 1px solid var(--parchment);
+    background-color: var(--rosewood);
+    color: var(--parchment);
+    cursor: pointer;
+}
+
+.move-btn:hover:not(:disabled) {
+    background-color: var(--seal-brown);
+}
+
+.move-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
 button,
 .butonFiltru,
 #playlist button {
-    cursor: pointer;
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.18s ease;
 }
 
 button:hover,
 .butonFiltru:hover,
 #playlist button:hover {
-    transform: scale(1.06);
+  transform: scale(1.04);
+  filter: brightness(1.12);
+}
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 6px); /* se deschide în sus, fiind în colțul dreapta jos */
+    min-width: 150px;
+    background-color: var(--rosewood);
+    border: 1px solid var(--parchment);
+    border-radius: 6px;
+    padding: 4px;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 20;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
+.dropdown-menu.open {
+    display: flex;
+}
+
+.dropdown-item {
+    width: 100%;
+    text-align: left;
+    padding: 8px 12px;
+    background-color: transparent;
+    color: var(--parchment);
+    border: none;
+    border-radius: 4px;
+}
+
+.dropdown-item:hover {
+    background-color: var(--fire-brick);
+}
+
+.dropdown-item.active {
+    background-color: var(--falu-red);
+    font-weight: bold;
+}
+
+.playlist-row {
+    display: flex;
+    gap: 6px;
+    align-items: stretch;
+}
+
+.playlist-row > button:first-child {
+    flex: 1;
+}
+
+.playlist-row > button:not(:first-child) {
+    width: auto;
+    padding: 6px 10px;
 }

@@ -7,10 +7,11 @@ const context = canvas.getContext("2d", { willReadFrequently: true });
 const playlistEl = document.getElementById("playlist");
 const normalBtn = document.getElementById("Normal");
 const grayscaleBtn = document.getElementById("Grayscale");
+const butonFiltru = document.getElementById("filterDropdownBtn");
+const meniuFiltru = document.getElementById("filterDropdownMenu");
 
 let filtruImagine = "normal";
 let AnimationFrameId = null;
-let VideoURL = null;
 let PlayListIndex = -1;
 
 const playlistItems = [
@@ -21,16 +22,15 @@ const playlistItems = [
 ];
 
 function setActivePlaylistItem(index) {
-    const items = playlistEl.querySelectorAll("button");
-    items.forEach((btn, i) => {
-        btn.classList.toggle("active", i === index);
+    const items = playlistEl.querySelectorAll(".playlist-item");
+    items.forEach((item, i) => {
+        item.classList.toggle("active", i === index);
     });
 }
 
 function loadVideoSource(src, index = -1) {
     video.pause();
     cancelAnimationFrame(AnimationFrameId);
-
 
     PlayListIndex = index;
     video.src = src;
@@ -39,79 +39,150 @@ function loadVideoSource(src, index = -1) {
     setActivePlaylistItem(index);
 }
 
+function movePlaylistItem(fromIndex, toIndex) {
+    if (
+        toIndex < 0 ||
+        toIndex >= playlistItems.length ||
+        fromIndex === toIndex
+    ) {
+        return;
+    }
+
+    const [movedItem] = playlistItems.splice(fromIndex, 1);
+    playlistItems.splice(toIndex, 0, movedItem);
+
+    if (PlayListIndex === fromIndex) {
+        PlayListIndex = toIndex;
+    } else if (fromIndex < PlayListIndex && toIndex >= PlayListIndex) {
+        PlayListIndex--;
+    } else if (fromIndex > PlayListIndex && toIndex <= PlayListIndex) {
+        PlayListIndex++;
+    }
+
+    renderPlaylist();
+}
+
 function renderPlaylist() {
     playlistEl.innerHTML = "";
 
     playlistItems.forEach((item, index) => {
         const li = document.createElement("li");
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = item.title;
 
-        btn.addEventListener("click", () => {
+        const row = document.createElement("div");
+        row.className = "playlist-item";
+        row.classList.toggle("active", index === PlayListIndex);
+        row.setAttribute("role", "button");
+        row.tabIndex = 0;
+
+        row.addEventListener("click", () => {
             loadVideoSource(item.src, index);
             video.play().catch(() => {});
         });
 
-        li.appendChild(btn);
+        row.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                loadVideoSource(item.src, index);
+                video.play().catch(() => {});
+            }
+        });
+
+        const title = document.createElement("span");
+        title.className = "playlist-title";
+        title.textContent = item.title;
+
+        const actions = document.createElement("span");
+        actions.className = "playlist-actions";
+
+        const downBtn = document.createElement("button");
+        downBtn.type = "button";
+        downBtn.className = "move-btn";
+        downBtn.textContent = "Jos";
+        downBtn.disabled = index === playlistItems.length - 1;
+        downBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            movePlaylistItem(index, index + 1);
+        });
+
+        const upBtn = document.createElement("button");
+        upBtn.type = "button";
+        upBtn.className = "move-btn";
+        upBtn.textContent = "Sus";
+        upBtn.disabled = index === 0;
+        upBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            movePlaylistItem(index, index - 1);
+        });
+
+        actions.append(downBtn, upBtn);
+        row.append(title, actions);
+        li.appendChild(row);
         playlistEl.appendChild(li);
     });
 }
 
+function setActiveFilter(name) {
+    filtruImagine = name;
+    normalBtn.classList.toggle("active", name === "normal");
+    grayscaleBtn.classList.toggle("active", name === "grayscale");
+    butonFiltru.textContent = name === "grayscale" ? "Filtru: Grayscale" : "Filtru: Normal";
+    meniuFiltru.classList.remove("open");
+    butonFiltru.setAttribute("aria-expanded", "false");
+}
 
-const Grayscale = document.getElementById("Grayscale")
+butonFiltru.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = meniuFiltru.classList.toggle("open");
+    butonFiltru.setAttribute("aria-expanded", String(isOpen));
+});
 
-Grayscale.addEventListener("click", function(){
-    filtruImagine = "grayscale";
-})
-
-
-Normal.addEventListener("click",function(){
-    filtruImagine = "normal";
-})
-
-
-
-
-playButton.addEventListener("click", function(){ 
-    if (video.paused) {
-        video.play();
-        playButton.innerText = "Play";
-    } else {
-        video.pause();
-        playButton.innerText = "Pause";
-
+document.addEventListener("click", (e) => {
+    if (!meniuFiltru.contains(e.target) && e.target !== butonFiltru) {
+        meniuFiltru.classList.remove("open");
+        butonFiltru.setAttribute("aria-expanded", "false");
     }
 });
 
-video.addEventListener("pause", function() {
+normalBtn.addEventListener("click", () => setActiveFilter("normal"));
+grayscaleBtn.addEventListener("click", () => setActiveFilter("grayscale"));
+
+playButton.addEventListener("click", function () {
+    if (!video.src) return;
+    if (video.paused) {
+        video.play();
+    } else {
+        video.pause();
+    }
+});
+
+video.addEventListener("pause", function () {
     playButton.textContent = "Play";
     cancelAnimationFrame(AnimationFrameId);
 });
 
-video.addEventListener("play", function() {
+video.addEventListener("play", function () {
     playButton.textContent = "Pause";
+    cancelAnimationFrame(AnimationFrameId);
     updateCanvas();
 });
 
-video.addEventListener("loadedmetadata",function(){
+video.addEventListener("loadedmetadata", function () {
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
-})
+});
 
 video.addEventListener("ended", function () {
     cancelAnimationFrame(AnimationFrameId);
 
-    if (PlayListIndex >= 0 && PlayListIndex + 1 < playlistItems.length) {
-        const nextIndex = PlayListIndex + 1;
-        loadVideoSource(playlistItems[nextIndex].src, nextIndex);
-        video.play().catch(() => {});
-    } else {
-        const nextIndex = 0;
-        loadVideoSource(playlistItems[nextIndex].src, nextIndex);
-        video.play().catch(() => {});
-    }
+    const nextIndex =
+        PlayListIndex >= 0 && PlayListIndex + 1 < playlistItems.length
+            ? PlayListIndex + 1
+            : 0;
+
+    loadVideoSource(playlistItems[nextIndex].src, nextIndex);
+    video.play().catch(() => {});
 });
+
 
 function updateCanvas(){
     console.log("1");
@@ -145,7 +216,8 @@ function updateCanvas(){
     
 }
 
-        renderPlaylist();
+renderPlaylist();
+setActiveFilter("normal");
 if (playlistItems.length > 0) {
     loadVideoSource(playlistItems[0].src, 0);
 }
