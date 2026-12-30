@@ -22,12 +22,15 @@
                 <button id="playButton">Play</button>
 
                 <div class="dropdown">
-                    <button type="button" id="filterDropdownBtn" class="butonFiltru" aria-expanded="false">
+                    <button type="button" id="filtruDropdownButon" class="butonFiltru" aria-expanded="false">
                     Filtru
                     </button>
-                    <div id="filterDropdownMenu" class="dropdown-menu">
-                        <button type="button" id="Normal" class="dropdown-item">Normal</button>
-                        <button type="button" id="Grayscale" class="dropdown-item">Grayscale</button>
+                    <div id="filtruDropdownMeniu" class="dropdownMeniu">
+                        <button type="button" id="Normal" class="dropdownObiect">Normal</button>
+                        <button type="button" id="Grayscale" class="dropdownObiect">Grayscale</button>
+                        <button type="button" id="Pixelate" class="dropdownObiect">Pixelate</button>
+                        <button type="button" id="Threshold" class="dropdownObiect">Threshold</button>
+                        <button type="button" id="Mirror" class="dropdownObiect">Mirror</button>
                     </div>
                 </div>
             </div>
@@ -35,9 +38,23 @@
 
         <aside class="sidebar">
             <h3>Playlist (Media)</h3>
+            <div id="dropZone" class="drop-zone">
+                <label for="videoInput" class="drop-label">
+                Trage fișiere video aici sau alege
+                </label>
+                <input type="file" id="videoInput" accept="video/*" multiple hidden>
+            </div>
             <ul id="playlist"></ul>
         </aside>
     </div>
+
+    <dialog id="deleteModal" class="modal">
+    <p id="deleteModalText">Vrei sa stergi acest videoclip?</p>
+    <div class="modal-actions">
+        <button type="button" id="confirmDeleteBtn">Da</button>
+        <button type="button" id="cancelDeleteBtn">Nu</button>
+    </div>
+    </dialog>
 
     <script src="video.js"></script>
 </body>
